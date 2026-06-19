@@ -20,7 +20,18 @@ app.get('/healthz', async () => ({ ok: true }));
 app.post('/v1/signals', postSignal);
 app.get('/v1/signals', getSignals);
 
-app.listen({ host: '0.0.0.0', port: PORT }).catch((e) => {
-  app.log.error(e);
-  process.exit(1);
-});
+// Export for inject()-based testing
+export { app };
+
+// Only listen when run directly (not imported for tests)
+const isMainModule =
+  process.argv[1] &&
+  (process.argv[1].endsWith('server.js') ||
+    process.argv[1].endsWith('server'));
+
+if (isMainModule) {
+  app.listen({ host: '0.0.0.0', port: PORT }).catch((e) => {
+    app.log.error(e);
+    process.exit(1);
+  });
+}
